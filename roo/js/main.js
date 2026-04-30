@@ -18,30 +18,105 @@ document.addEventListener('DOMContentLoaded', function () {
         authContainer && authContainer.classList.remove('show-login');
     });
 
-    // ─── Panel switching: kviz.php (step 1 -> step 2) ────────────────────────
+    // ─── Kviz flow: step 1 -> step 2 -> final submit ─────────────────────────
 
     const bioForm = document.getElementById('bioForm');
-    const preskociBtn = document.getElementById('preskociBtn') || document.getElementById('preskociBtn');
+    const interestiForm = document.getElementById('interestiForm');
+    const preskociBtn = document.getElementById('preskociBtn') || document.getElementById('preskoциBtn');
     const skipInterests = document.getElementById('skipInterests');
+    const chips = document.querySelectorAll('.interest-chip');
+    const otherInputWrap = document.getElementById('otherInputWrap');
+    const otherChip = document.querySelector('.other-chip');
 
-    bioForm && bioForm.addEventListener('submit', function (e) {
-        // On kviz page, first submit opens step 2 instead of posting immediately
-        if (document.getElementById('interestiForm')) {
+    function showInterests() {
+        authContainer && authContainer.classList.add('show-interests');
+    }
+
+    // First step submit only opens second step
+    if (bioForm && interestiForm) {
+        bioForm.addEventListener('submit', function (e) {
             e.preventDefault();
             showInterests();
-        }
-    });
+        });
+    }
 
+    // Skip first step
     preskociBtn && preskociBtn.addEventListener('click', function () {
         showInterests();
     });
 
+    // Skip second step -> submit empty interests
     skipInterests && skipInterests.addEventListener('click', function () {
         submitAllData([]);
     });
 
-    function showInterests() {
-        authContainer && authContainer.classList.add('show-interests');
+    // Interest chips toggle
+    chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            chip.classList.toggle('selected');
+
+            if (chip === otherChip) {
+                if (chip.classList.contains('selected')) {
+                    otherInputWrap && otherInputWrap.classList.add('visible');
+                } else {
+                    otherInputWrap && otherInputWrap.classList.remove('visible');
+                    const otherInput = document.getElementById('ostaloInput');
+                    if (otherInput) otherInput.value = '';
+                }
+            }
+
+            chip.style.transform = 'scale(0.92) translateY(-2px)';
+            setTimeout(() => {
+                chip.style.transform = chip.classList.contains('selected')
+                    ? 'translateY(-2px)'
+                    : '';
+            }, 120);
+        });
+    });
+
+    // Final step submit
+    interestiForm && interestiForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const selected = [];
+        document.querySelectorAll('.interest-chip.selected').forEach(function (chip) {
+            if (chip === otherChip) {
+                const customVal = document.getElementById('ostaloInput')?.value.trim() || '';
+                if (customVal) selected.push(customVal);
+            } else {
+                selected.push(chip.dataset.value);
+            }
+        });
+
+        submitAllData(selected);
+    });
+
+    function submitAllData(interests) {
+        if (!bioForm) return;
+
+        // remove previously generated hidden inputs
+        bioForm.querySelectorAll('.generated-hidden').forEach(function (el) {
+            el.remove();
+        });
+
+        appendHidden('selected_interests', JSON.stringify(interests));
+
+        const ostaloInput = document.getElementById('ostaloInput');
+        if (ostaloInput && ostaloInput.value.trim() !== '') {
+            appendHidden('ostalo', ostaloInput.value.trim());
+        }
+
+        // bypass first-step submit handler and submit for real
+        HTMLFormElement.prototype.submit.call(bioForm);
+    }
+
+    function appendHidden(name, value) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        input.classList.add('generated-hidden');
+        bioForm.appendChild(input);
     }
 
     // ─── Ripple effect on buttons ─────────────────────────────────────────────
@@ -177,80 +252,6 @@ document.addEventListener('DOMContentLoaded', function () {
         checkValue();
     });
 
-    // ─── Interest chips toggle ────────────────────────────────────────────────
-
-    const chips = document.querySelectorAll('.interest-chip');
-    const otherInputWrap = document.getElementById('otherInputWrap');
-    const otherChip = document.querySelector('.other-chip');
-    const interestiForm = document.getElementById('interestiForm');
-
-    chips.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            chip.classList.toggle('selected');
-
-            if (chip === otherChip) {
-                if (chip.classList.contains('selected')) {
-                    otherInputWrap && otherInputWrap.classList.add('visible');
-                } else {
-                    otherInputWrap && otherInputWrap.classList.remove('visible');
-                    const otherInput = document.getElementById('ostaloInput');
-                    if (otherInput) otherInput.value = '';
-                }
-            }
-
-            chip.style.transform = 'scale(0.92) translateY(-2px)';
-            setTimeout(() => {
-                chip.style.transform = chip.classList.contains('selected')
-                    ? 'translateY(-2px)'
-                    : '';
-            }, 120);
-        });
-    });
-
-    // ─── Interests final submit ───────────────────────────────────────────────
-
-    interestiForm && interestiForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        const selected = [];
-        document.querySelectorAll('.interest-chip.selected').forEach(function (chip) {
-            if (chip === otherChip) {
-                const customVal = document.getElementById('ostaloInput')?.value.trim() || '';
-                if (customVal) selected.push(customVal);
-            } else {
-                selected.push(chip.dataset.value);
-            }
-        });
-
-        submitAllData(selected);
-    });
-
-    function submitAllData(interests) {
-        if (!bioForm) return;
-
-        bioForm.querySelectorAll('.generated-hidden').forEach(function (el) {
-            el.remove();
-        });
-
-        appendHidden('selected_interests', JSON.stringify(interests));
-
-        const ostaloInput = document.getElementById('ostaloInput');
-        if (ostaloInput && ostaloInput.value.trim() !== '') {
-            appendHidden('ostalo', ostaloInput.value.trim());
-        }
-
-        bioForm.submit();
-    }
-
-    function appendHidden(name, value) {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        input.value = value;
-        input.classList.add('generated-hidden');
-        bioForm.appendChild(input);
-    }
-
     // ─── Clear errors on input ────────────────────────────────────────────────
 
     document.querySelectorAll('.field-group input, .field-group textarea').forEach(function (input) {
@@ -260,4 +261,151 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    // ─── Reveal on scroll ─────────────────────────────────────────────────────
+
+    const revealEls = document.querySelectorAll('.reveal-up, .reveal-right');
+
+    if (revealEls.length) {
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.15
+        });
+
+        revealEls.forEach(el => revealObserver.observe(el));
+    }
+
+    // ─── Count up animation ───────────────────────────────────────────────────
+
+    const counters = document.querySelectorAll('.count-up');
+
+    if (counters.length) {
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+
+                const el = entry.target;
+                const target = parseInt(el.dataset.target, 10) || 0;
+                const duration = 2000;
+                const startTime = performance.now();
+
+                function updateCount(now) {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.floor(eased * target);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        el.textContent = target;
+                    }
+                }
+
+                requestAnimationFrame(updateCount);
+                counterObserver.unobserve(el);
+            });
+        }, {
+            threshold: 0.6
+        });
+
+        counters.forEach(counter => counterObserver.observe(counter));
+    }
+
+    // ─── Hero button press effect ─────────────────────────────────────────────
+
+    const heroBtn = document.getElementById('heroStartBtn');
+    if (heroBtn) {
+        heroBtn.addEventListener('click', function () {
+            heroBtn.classList.add('pressed');
+            setTimeout(() => heroBtn.classList.remove('pressed'), 180);
+        });
+    }
+
+    // ─── Hero parallax ────────────────────────────────────────────────────────
+
+    const hero = document.querySelector('.hero-home');
+    const heroMascot = document.querySelector('.hero-mascot-placeholder');
+    const heroContent = document.querySelector('.hero-content-home');
+
+    if (hero && heroMascot && heroContent && window.innerWidth > 900) {
+        hero.addEventListener('mousemove', function (e) {
+            const rect = hero.getBoundingClientRect();
+            const x = (e.clientX - rect.left) / rect.width - 0.5;
+            const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+            heroMascot.style.transform = `translate(${x * 12}px, ${y * 12}px)`;
+            heroContent.style.transform = `translate(${x * -8}px, ${y * -8}px)`;
+        });
+
+        hero.addEventListener('mouseleave', function () {
+            heroMascot.style.transform = '';
+            heroContent.style.transform = '';
+        });
+    }
+
+    // ─── Page transition loader ───────────────────────────────────────────────
+
+    const transition = document.getElementById('pageTransition');
+    const links = document.querySelectorAll('.transition-link');
+    const dots = document.getElementById('transitionDots');
+
+    let dotsInterval = null;
+
+    function startDots() {
+        if (!dots) return;
+        const states = ['.', '..', '...'];
+        let index = 0;
+
+        dotsInterval = setInterval(() => {
+            dots.textContent = states[index];
+            index = (index + 1) % states.length;
+        }, 350);
+    }
+
+    function showTransitionAndGo(url) {
+        if (!transition || !url) {
+            window.location.href = url;
+            return;
+        }
+
+        transition.classList.add('active');
+        startDots();
+
+        setTimeout(() => {
+            window.location.href = url;
+        }, 650);
+    }
+
+    links.forEach(link => {
+        link.addEventListener('click', function (e) {
+            const href = link.getAttribute('href');
+
+            if (!href || href === '#' || href.startsWith('javascript:')) {
+                return;
+            }
+
+            e.preventDefault();
+            showTransitionAndGo(href);
+        });
+    });
 });
+
+const parallaxBg = document.getElementById('parallaxBg');
+
+if (parallaxBg) {
+    let lastScroll = 0;
+
+    function parallaxLoop() {
+        lastScroll += (window.scrollY - lastScroll) * 0.08;
+        parallaxBg.style.transform = `translateY(${lastScroll * 0.35}px)`;
+        requestAnimationFrame(parallaxLoop);
+    }
+
+    parallaxLoop();
+}

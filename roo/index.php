@@ -183,13 +183,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <button type="submit" class="submit-btn">Započni avanturu</button>
                     </form>
 
-                    <p class="switch-text">Već imaš račun? <a href="#" id="showLogin">Log in</a></p>
+                    <p class="switch-text">Već imaš račun? <a href="#" id="showLogin">Prijavi se</a></p>
                 </div>
             </div>
 
             <div id="loginForm" class="col-md-6 login-form-container">
                 <div class="form-content">
-                    <h1>Roo te se poželio nazad!</h1>
+                    <h1>Roo te poželio nazad!</h1>
                     <h3>Nastavi tamo gdje si stao</h3>
 
                     <?php if ($loginError): ?>
@@ -225,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <button type="submit" class="submit-btn">Nastavi avanturu</button>
                     </form>
 
-                    <p class="switch-text">Nemaš račun? <a href="#" id="showSignin">Sign in</a></p>
+                    <p class="switch-text">Nemaš račun? <a href="#" id="showSignin">Registriraj se</a></p>
                 </div>
             </div>
 

@@ -164,6 +164,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="icon" type="image/x-icon" href="media/svg/LOGO.svg">
 </head>
 <body>
+    <div class="page-transition" id="pageTransition">
+        <img src="media/svg/roo-happy.svg" alt="Roo loading">
+        <div class="page-transition-text">
+            Roo te vodi dalje<span class="page-transition-dots" id="transitionDots">...</span>
+        </div>
+    </div>
     <div id="authContainer" class="container-fluid signin-content">
         <div class="row h-100">
 
@@ -195,9 +201,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php endif; ?>
 
                     <form id="bioForm" novalidate action="kviz.php" method="POST" enctype="multipart/form-data">
-                        <div class="field-group">
-                            <input type="file" id="slika" name="slika" placeholder=" " autocomplete="off">
-                            <label for="slika">Profilna slika</label>
+                        <div class="profile-upload-wrap">
+                            <label for="slika" class="profile-label">
+                                <img src="media/svg/roo-wink.png" id="previewSlika" class="profile-preview" alt="Profilna slika">
+                                <span class="upload-text">Dodaj sliku</span>
+                            </label>
+                            <input type="file" id="slika" name="slika" accept="image/*">
                         </div>
 
                         <div class="field-group">
@@ -305,5 +314,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <script src="js/main.js"></script>
+    <script>
+    document.getElementById('slika').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        const preview = document.getElementById('previewSlika');
+
+        if (file) {
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                preview.src = event.target.result;
+            };
+
+            reader.readAsDataURL(file);
+        }
+    });
+    </script>
 </body>
 </html>

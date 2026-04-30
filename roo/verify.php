@@ -18,14 +18,29 @@ if (!$user) {
     <html lang="hr">
     <head>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Roo - Verifikacija</title>
-        <link rel="stylesheet" href="css/auth.css">
+        <link rel="stylesheet" href="css/main.css" type="text/css">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     </head>
-    <body style="padding:40px;">
-        <div class="alert alert-danger">
-            Verifikacijski link nije valjan ili je istekao.
+    <body class="auth-utility-page">
+        <div class="auth-utility-card">
+            <div class="auth-utility-header">
+                <h1>Ups...</h1>
+                <p>Verifikacija nije uspjela.</p>
+            </div>
+
+            <div class="alert alert-danger">
+                Verifikacijski link nije valjan ili je istekao.
+            </div>
+
+            <div class="auth-utility-actions">
+                <p class="switch-text">
+                    <a href="resend-verification.php">Pošalji novi verifikacijski link</a><br>
+                    <a href="index.php">Povratak na prijavu</a>
+                </p>
+            </div>
         </div>
-        <p><a href="index.php">Povratak na prijavu</a></p>
     </body>
     </html>
     <?php
@@ -47,5 +62,5 @@ unset($_SESSION['pending_verify_user_id']);
 $stmt = $pdo->prepare("UPDATE users SET last_login_at = NOW() WHERE id = ?");
 $stmt->execute([$user['id']]);
 
-header('Location: kviz.php');
+header('Location: upoznavanje.php');
 exit;
